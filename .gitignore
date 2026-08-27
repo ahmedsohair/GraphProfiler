@@ -1,0 +1,8 @@
+.env
+graphrag_shared/.env
+configs/evaluator_config.json
+runs/
+__pycache__/
+*.pyc
+*.pyo
+*.log

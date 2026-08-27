@@ -1,0 +1,1 @@
+always double-checking building structures now even when just walking around

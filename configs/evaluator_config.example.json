@@ -1,0 +1,9 @@
+{
+  "_comment": "Copy this file to configs/evaluator_config.json and fill in local credentials.",
+  "api_base": "",
+  "api_version": "2025-01-01-preview",
+  "deployment_name": "gpt-4o",
+  "api_key_header": "api-key",
+  "api_key": "",
+  "model": "gpt-4o"
+}

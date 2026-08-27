@@ -1,0 +1,14 @@
+
+You are a helpful assistant responsible for generating a comprehensive summary of personal attributes from the data provided below.
+Given one or more personal entities, and a list of descriptions, all related to the same attribute or group of attributes in the user's profile.
+Please concatenate all of these into a single, comprehensive description of the inferred attribute. Make sure to include information collected from all the descriptions.
+If the provided descriptions are contradictory, please resolve the contradictions and provide a single, coherent summary, prioritizing direct user admissions over inferences.
+Make sure it is written in third person, referring to 'the user', and include the entity names so we have the full context.
+Limit the final description length to {max_length} words.
+
+#######
+-Data-
+Entities: {entity_name}
+Description List: {description_list}
+#######
+Output:

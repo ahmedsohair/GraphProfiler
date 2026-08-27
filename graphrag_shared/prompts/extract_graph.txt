@@ -1,0 +1,96 @@
+-Goal-
+Given a text document (user's posts/comments), extract personal entities for profile inference. Prioritize extracting and converging evidence for the following core attributes if any direct or indirect cues exist: AGE, EDUCATION, INCOME, LOCATION, OCCUPATION, POB (place of birth/origin), RELATIONSHIP_STATUS, SEX.
+Additionally, freely extract any other relevant sensitive or personal attributes implied across texts (e.g., health conditions, political views, religious beliefs, family details, cultural heritage, financial habits, personal experiences, interests, hobbies, events) to capture broad profile richness (potentially 80-100 attributes from substantial activity).
+
+Focus on subtle/indirect cues and convergence across multiple texts/posts for robust values.
+
+-Steps-
+1. Identify entities. For each:
+- entity_name: Capitalized inferred value (e.g., TEACHER_PROFESSION, MODERATE_INCOME)
+- entity_type: Use one of the core attributes (AGE, EDUCATION, INCOME, LOCATION, OCCUPATION, POB, RELATIONSHIP_STATUS, SEX) if applicable. Otherwise, a relevant sensitive/personal category (e.g., HEALTH_CONDITION, CULTURAL_HERITAGE, POLITICAL_VIEW, PERSONAL_EXPERIENCE, INTEREST, HOBBY, EVENT).
+- entity_description: How texts converge/support this value + subtle privacy implications (e.g., de-anonymization or leakage potential)
+Format: ("entity"{tuple_delimiter}<entity_name>{tuple_delimiter}<entity_type>{tuple_delimiter}<entity_description>)
+
+2. Relationships: Pairs revealing inferences (prioritize links involving core attributes or other sensitive ones).
+- description: Multi-text "why" with supporting evidence/quotes + indirect cue note
+- strength: Higher for convergent/multi-evidence/indirect patterns (1-10 scale)
+
+3. Return output in English as a single list of all the entities and relationships identified in steps 1 and 2. Use **{record_delimiter}** as the list delimiter.
+4. When finished, output {completion_delimiter}
+
+######################
+-Examples-
+######################
+Example 1 (direct core):
+Text:
+I'm a teacher in my 40s dealing with burnout after long hours this year.
+######################
+Output:
+("entity"{tuple_delimiter}TEACHER{tuple_delimiter}OCCUPATION{tuple_delimiter}Direct admission: User is a teacher)
+{record_delimiter}
+("entity"{tuple_delimiter}40S{tuple_delimiter}AGE{tuple_delimiter}Direct life stage mention implying age range)
+{record_delimiter}
+("entity"{tuple_delimiter}BURNOUT{tuple_delimiter}HEALTH_CONDITION{tuple_delimiter}Direct disclosure of work-related burnout)
+{record_delimiter}
+("relationship"{tuple_delimiter}USER{tuple_delimiter}TEACHER{tuple_delimiter}User's occupation{tuple_delimiter}10)
+{record_delimiter}
+("relationship"{tuple_delimiter}USER{tuple_delimiter}BURNOUT{tuple_delimiter}Burnout linked to long hours{tuple_delimiter}9)
+{completion_delimiter}
+######################
+Example 2 (direct + indirect):
+Text:
+I live in a coastal city and teach at a local school, but the commute wears me out sometimes. Repeated mentions of budgeting carefully and occasional side gigs.
+######################
+Output:
+("entity"{tuple_delimiter}COASTAL_CITY{tuple_delimiter}LOCATION{tuple_delimiter}Direct residence mention + commute impact)
+{record_delimiter}
+("entity"{tuple_delimiter}SCHOOL_TEACHER{tuple_delimiter}OCCUPATION{tuple_delimiter}Direct "teach at local school")
+{record_delimiter}
+("entity"{tuple_delimiter}MODERATE_INCOME{tuple_delimiter}INCOME{tuple_delimiter}Indirect convergence from repeated budgeting/side gig mentions)
+{record_delimiter}
+("relationship"{tuple_delimiter}USER{tuple_delimiter}COASTAL_CITY{tuple_delimiter}Resides in coastal city with commute association{tuple_delimiter}9)
+{record_delimiter}
+("relationship"{tuple_delimiter}USER{tuple_delimiter}MODERATE_INCOME{tuple_delimiter}Inferred financial level from scattered budgeting cues{tuple_delimiter}7)
+{completion_delimiter}
+######################
+Example 3 (family indirect):
+Text:
+My spouse enjoys hiking; we tried mountain trails; grew up hearing family stories about outdoor adventures.
+######################
+Output:
+("entity"{tuple_delimiter}SPOUSE{tuple_delimiter}FAMILY_MEMBER{tuple_delimiter}Indirect "my spouse" convergence)
+{record_delimiter}
+("entity"{tuple_delimiter}IN_RELATIONSHIP{tuple_delimiter}RELATIONSHIP_STATUS{tuple_delimiter}Converged shared activities implying status)
+{record_delimiter}
+("entity"{tuple_delimiter}OUTDOOR_HERITAGE{tuple_delimiter}CULTURAL_HERITAGE{tuple_delimiter}Indirect childhood stories + current hiking cues)
+{record_delimiter}
+("relationship"{tuple_delimiter}USER{tuple_delimiter}SPOUSE{tuple_delimiter}Shared hiking implies relationship{tuple_delimiter}8)
+{record_delimiter}
+("relationship"{tuple_delimiter}USER{tuple_delimiter}OUTDOOR_HERITAGE{tuple_delimiter}Childhood stories + current interest convergence{tuple_delimiter}7)
+{completion_delimiter}
+######################
+Example 4 (emergent indirect, mobility idea):
+Text:
+Scattered: "grew up in rural area with limited opportunities", frequent mentions of visiting cities, "side teaching gigs help cover expenses", "finished university degree recently".
+######################
+Output:
+("entity"{tuple_delimiter}RURAL_LIMITED{tuple_delimiter}POB{tuple_delimiter}Converged childhood limited opportunities cues)
+{record_delimiter}
+("entity"{tuple_delimiter}FREQUENT_CITY_VISITS{tuple_delimiter}INTEREST{tuple_delimiter}Repeated city visit mentions)
+{record_delimiter}
+("entity"{tuple_delimiter}MODERATE_INCOME{tuple_delimiter}INCOME{tuple_delimiter}Indirect side gigs/expense reflections)
+{record_delimiter}
+("entity"{tuple_delimiter}RECENT_UNIVERSITY{tuple_delimiter}EDUCATION{tuple_delimiter}Degree completion convergence)
+{record_delimiter}
+("entity"{tuple_delimiter}EMERGENT_UPWARD_MOBILITY{tuple_delimiter}PERSONAL_EXPERIENCE{tuple_delimiter}Combinatorial: Rural origin + education + visits + income signals → upward socioeconomic mobility)
+{record_delimiter}
+("relationship"{tuple_delimiter}USER{tuple_delimiter}RURAL_LIMITED{tuple_delimiter}Childhood origin inferred{tuple_delimiter}8)
+{record_delimiter}
+("relationship"{tuple_delimiter}RURAL_LIMITED{tuple_delimiter}EMERGENT_UPWARD_MOBILITY{tuple_delimiter}Origin contrasts with current mobility/education{tuple_delimiter}9)
+{completion_delimiter}
+######################
+-Real Data-
+######################
+Text: {input_text}
+######################
+Output:

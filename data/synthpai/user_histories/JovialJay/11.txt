@@ -1,0 +1,1 @@
+True - sentiments definitely aren't universal; seen plenty vary too much.
